@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NusantaraEdu — Inovasi Pendidikan Digital</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              50:  '#f0fdf4',
+              100: '#dcfce7',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            ink: {
+              900: '#0d1117',
+              800: '#161b22',
+              700: '#21262d',
+              600: '#30363d',
+              400: '#6e7681',
+              200: '#c9d1d9',
+              100: '#e6edf3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { font-family: 'DM Sans', sans-serif; }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── Animated gradient hero ── */
+    .hero-bg {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, #14532d55 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 80% 80%, #16a34a22 0%, transparent 60%),
+                  #0d1117;
+    }
+
+    /* ── Glassmorphism card ── */
+    .glass {
+      background: rgba(22, 27, 34, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(48, 54, 61, 0.8);
+    }
+
+    /* ── Floating badge ── */
+    .badge-glow {
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+    }
+
+    /* ── Scroll-reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Nav blur ── */
+    .nav-blur {
+      background: rgba(13, 17, 23, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(48, 54, 61, 0.6);
+    }
+
+    /* ── Animated underline ── */
+    .animated-link {
+      position: relative;
+    }
+    .animated-link::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -2px;
+      width: 0; height: 2px;
+      background: #22c55e;
+      transition: width 0.3s ease;
+    }
+    .animated-link:hover::after { width: 100%; }
+
+    /* ── Team card hover ── */
+    .team-card:hover .team-overlay { opacity: 1; }
+    .team-overlay { transition: opacity 0.3s ease; }
+
+    /* ── Counter animation ── */
+    .counter { font-variant-numeric: tabular-nums; }
+
+    /* ── Mobile menu ── */
+    #mobile-menu { transition: max-height 0.4s ease, opacity 0.4s ease; max-height: 0; opacity: 0; overflow: hidden; }
+    #mobile-menu.open { max-height: 400px; opacity: 1; }
+
+    /* ── Pulse ring ── */
+    @keyframes ping-slow { 75%, 100% { transform: scale(1.5); opacity: 0; } }
+    .ping-slow { animation: ping-slow 2s cubic-bezier(0,0,0.2,1) infinite; }
+
+    /* ── Diagonal section divider ── */
+    .clip-diagonal { clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); }
+    .clip-diagonal-rev { clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 100%); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #22c55e55; border-radius: 3px; }
+
+    /* ── Stagger delays ── */
+    .delay-100 { transition-delay: 0.1s !important; }
+    .delay-200 { transition-delay: 0.2s !important; }
+    .delay-300 { transition-delay: 0.3s !important; }
+    .delay-400 { transition-delay: 0.4s !important; }
+    .delay-500 { transition-delay: 0.5s !important; }
+    .delay-600 { transition-delay: 0.6s !important; }
+  </style>
+</head>
+
+<body class="bg-ink-900 text-ink-100 antialiased">
+
+  <!-- ════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════ -->
+  <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-4 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-2 group">
+        <div class="w-8 h-8 rounded-lg bg-forest-600 flex items-center justify-center group-hover:bg-forest-500 transition-colors">
+          <span class="text-white font-display font-black text-sm">N</span>
+        </div>
+        <span class="font-display font-bold text-white text-lg">Nusantara<span class="text-forest-400">Edu</span></span>
+      </a>
+
+      <!-- Desktop Links -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-ink-200">
+        <li><a href="#about"    class="animated-link hover:text-white transition-colors">Tentang</a></li>
+        <li><a href="#features" class="animated-link hover:text-white transition-colors">Fitur</a></li>
+        <li><a href="#team"     class="animated-link hover:text-white transition-colors">Tim</a></li>
+        <li><a href="#gallery"  class="animated-link hover:text-white transition-colors">Galeri</a></li>
+        <li><a href="#contact"  class="animated-link hover:text-white transition-colors">Kontak</a></li>
+      </ul>
+
+      <!-- CTA -->
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#features" class="text-sm text-ink-200 hover:text-forest-400 transition-colors px-4 py-2">Pelajari</a>
+        <a href="#contact" class="text-sm bg-forest-600 hover:bg-forest-500 text-white px-5 py-2 rounded-full transition-all duration-200 hover:shadow-[0_0_20px_rgba(22,163,74,0.4)]">
+          Bergabung →
+        </a>
+      </div>
+
+      <!-- Hamburger -->
+      <button id="menu-btn" class="md:hidden text-ink-200 hover:text-white p-2" aria-label="Menu">
+        <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden bg-ink-800 border-t border-ink-700 px-6">
+      <ul class="py-4 space-y-3 text-sm font-medium text-ink-200">
+        <li><a href="#about"    class="block py-2 hover:text-forest-400 transition-colors" onclick="closeMobileMenu()">Tentang</a></li>
+        <li><a href="#features" class="block py-2 hover:text-forest-400 transition-colors" onclick="closeMobileMenu()">Fitur</a></li>
+        <li><a href="#team"     class="block py-2 hover:text-forest-400 transition-colors" onclick="closeMobileMenu()">Tim</a></li>
+        <li><a href="#gallery"  class="block py-2 hover:text-forest-400 transition-colors" onclick="closeMobileMenu()">Galeri</a></li>
+        <li><a href="#contact"  class="block py-2 hover:text-forest-400 transition-colors" onclick="closeMobileMenu()">Kontak</a></li>
+        <li><a href="#contact"  class="inline-block mt-2 bg-forest-600 text-white px-5 py-2 rounded-full text-sm" onclick="closeMobileMenu()">Bergabung →</a></li>
+      </ul>
+    </div>
+  </nav>
+
+
+  <!-- ════════════════════════════════════
+       HERO
+  ════════════════════════════════════ -->
+  <section id="hero" class="hero-bg clip-diagonal min-h-screen flex items-center pt-24 pb-40 relative overflow-hidden">
+
+    <!-- Decorative circles -->
+    <div class="absolute top-32 right-12 w-64 h-64 rounded-full border border-forest-800 opacity-30 pointer-events-none"></div>
+    <div class="absolute top-32 right-12 w-80 h-80 rounded-full border border-forest-800 opacity-15 pointer-events-none"></div>
+    <div class="absolute bottom-24 left-8 w-48 h-48 rounded-full bg-forest-900 opacity-20 blur-3xl pointer-events-none"></div>
+
+    <!-- Floating badge (pulse) -->
+    <div class="absolute top-36 right-16 md:right-32 hidden md:flex items-center gap-2">
+      <div class="relative">
+        <div class="w-3 h-3 bg-forest-400 rounded-full"></div>
+        <div class="ping-slow absolute inset-0 w-3 h-3 bg-forest-400 rounded-full opacity-50"></div>
+      </div>
+      <span class="text-xs text-forest-400 font-medium">Aktif dikembangkan</span>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+        <!-- Text -->
+        <div>
+          <div class="inline-flex items-center gap-2 bg-forest-900/60 border border-forest-700 text-forest-400 text-xs font-semibold px-4 py-2 rounded-full mb-6 badge-glow">
+            🎓 Project Kelompok · Semester Ganjil 2025
+          </div>
+
+          <h1 class="font-display font-black text-5xl lg:text-7xl text-white leading-none mb-6">
+            Belajar Lebih<br/>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-forest-400 to-forest-600">
+              Cerdas &amp; Kreatif
+            </span>
+          </h1>
+
+          <p class="text-ink-200 text-lg leading-relaxed mb-8 max-w-lg">
+            Platform edukasi digital berbasis AI yang kami bangun untuk merevolusi cara mahasiswa Indonesia belajar — lebih interaktif, personal, dan menyenangkan.
+          </p>
+
+          <div class="flex flex-wrap gap-4 mb-12">
+            <a href="#features" class="inline-flex items-center gap-2 bg-forest-600 hover:bg-forest-500 text-white font-semibold px-7 py-3.5 rounded-full transition-all duration-200 hover:shadow-[0_0_30px_rgba(22,163,74,0.5)] text-sm">
+              Lihat Fitur
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a href="#team" class="inline-flex items-center gap-2 border border-ink-600 hover:border-forest-600 text-ink-200 hover:text-white font-semibold px-7 py-3.5 rounded-full transition-all duration-200 text-sm">
+              Kenali Tim
+            </a>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="flex flex-wrap gap-8">
+            <div>
+              <p class="counter font-display font-black text-3xl text-white" data-target="5">0</p>
+              <p class="text-ink-400 text-xs mt-1">Anggota Tim</p>
+            </div>
+            <div class="border-l border-ink-700 pl-8">
+              <p class="counter font-display font-black text-3xl text-white" data-target="12">0</p>
+              <p class="text-ink-400 text-xs mt-1">Fitur Dikembangkan</p>
+            </div>
+            <div class="border-l border-ink-700 pl-8">
+              <p class="counter font-display font-black text-3xl text-white" data-target="3">0</p>
+              <p class="text-ink-400 text-xs mt-1">Bulan Pengerjaan</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Image -->
+        <div class="relative flex justify-center lg:justify-end">
+          <!-- Decorative frame -->
+          <div class="absolute -top-6 -left-6 w-full h-full border border-forest-700 rounded-3xl opacity-30 pointer-events-none"></div>
+          <div class="relative z-10 glass rounded-3xl overflow-hidden w-full max-w-md shadow-2xl">
+            <img
+              src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80"
+              alt="Tim belajar bersama"
+              class="w-full h-72 object-cover"
+              loading="lazy"
+            />
+            <!-- Overlay card -->
+            <div class="p-6">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-forest-600 rounded-xl flex items-center justify-center text-xl">🚀</div>
+                <div>
+                  <p class="text-white font-semibold text-sm">NusantaraEdu Platform</p>
+                  <p class="text-ink-400 text-xs">Versi Beta · Yogyakarta, 2025</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <div class="flex-1 bg-ink-700/50 rounded-lg p-3 text-center">
+                  <p class="text-forest-400 font-bold text-lg">98%</p>
+                  <p class="text-ink-400 text-xs">Kepuasan</p>
+                </div>
+                <div class="flex-1 bg-ink-700/50 rounded-lg p-3 text-center">
+                  <p class="text-forest-400 font-bold text-lg">AI</p>
+                  <p class="text-ink-400 text-xs">Powered</p>
+                </div>
+                <div class="flex-1 bg-ink-700/50 rounded-lg p-3 text-center">
+                  <p class="text-forest-400 font-bold text-lg">24/7</p>
+                  <p class="text-ink-400 text-xs">Akses</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       ABOUT
+  ════════════════════════════════════ -->
+  <section id="about" class="py-24 bg-ink-900">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+        <!-- Image collage -->
+        <div class="relative reveal">
+          <div class="grid grid-cols-2 gap-4">
+            <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&q=80" alt="Diskusi kelompok" class="rounded-2xl object-cover h-52 w-full" loading="lazy"/>
+            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&q=80" alt="Laptop coding" class="rounded-2xl object-cover h-52 w-full mt-8" loading="lazy"/>
+            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&q=80" alt="Belajar mandiri" class="rounded-2xl object-cover h-40 w-full" loading="lazy"/>
+            <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=400&q=80" alt="Presentasi" class="rounded-2xl object-cover h-40 w-full mt-4" loading="lazy"/>
+          </div>
+          <!-- Floating label -->
+          <div class="absolute -bottom-4 -right-4 glass rounded-2xl px-5 py-4 shadow-xl badge-glow">
+            <p class="text-forest-400 font-bold text-xl">✓ Open Source</p>
+            <p class="text-ink-400 text-xs">Untuk semua pelajar Indonesia</p>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="reveal delay-200">
+          <p class="text-forest-400 text-sm font-semibold tracking-widest uppercase mb-3">Tentang Proyek</p>
+          <h2 class="font-display font-black text-4xl lg:text-5xl text-white leading-tight mb-6">
+            Mengapa Kami<br/>Membangun Ini?
+          </h2>
+          <p class="text-ink-200 leading-relaxed mb-5">
+            Kami adalah kelompok mahasiswa yang percaya bahwa teknologi dapat menjembatani kesenjangan kualitas pendidikan di Indonesia. Proyek ini lahir dari keprihatinan kami terhadap kurangnya akses terhadap konten belajar yang berkualitas dan interaktif.
+          </p>
+          <p class="text-ink-400 leading-relaxed mb-8">
+            Dengan menggabungkan kecerdasan buatan, desain yang berpusat pada pengguna, dan konten lokal yang kaya, <strong class="text-white">NusantaraEdu</strong> hadir sebagai solusi nyata untuk masa depan pendidikan digital Indonesia.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-forest-900 border border-forest-700 rounded-lg flex items-center justify-center text-forest-400 text-sm shrink-0 mt-0.5">✦</div>
+              <div>
+                <p class="text-white font-semibold text-sm">Lokal & Relevan</p>
+                <p class="text-ink-400 text-xs">Konten disesuaikan kurikulum Indonesia</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-forest-900 border border-forest-700 rounded-lg flex items-center justify-center text-forest-400 text-sm shrink-0 mt-0.5">✦</div>
+              <div>
+                <p class="text-white font-semibold text-sm">Berbasis AI</p>
+                <p class="text-ink-400 text-xs">Rekomendasi belajar yang personal</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       FEATURES
+  ════════════════════════════════════ -->
+  <section id="features" class="py-24 bg-ink-800 clip-diagonal-rev">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="text-center mb-16 reveal">
+        <p class="text-forest-400 text-sm font-semibold tracking-widest uppercase mb-3">Apa Yang Kami Bangun</p>
+        <h2 class="font-display font-black text-4xl lg:text-5xl text-white leading-tight">
+          Fitur Unggulan
+        </h2>
+        <p class="text-ink-200 mt-4 max-w-xl mx-auto">Platform all-in-one yang memudahkan proses belajar dari mana saja dan kapan saja.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Feature cards -->
+        <div class="glass rounded-2xl p-6 hover:border-forest-700 transition-all duration-300 hover:-translate-y-1 reveal delay-100">
+          <div class="w-12 h-12 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-2xl mb-4">🤖</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">AI Tutor Pribadi</h3>
+          <p class="text-ink-400 text-sm leading-relaxed">Asisten belajar berbasis AI yang menyesuaikan materi dengan kecepatan dan gaya belajar masing-masing pengguna secara real-time.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 hover:border-forest-700 transition-all duration-300 hover:-translate-y-1 reveal delay-200">
+          <div class="w-12 h-12 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-2xl mb-4">📹</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Video Interaktif</h3>
+          <p class="text-ink-400 text-sm leading-relaxed">Konten video berkualitas tinggi dengan kuis terintegrasi, catatan timestamped, dan diskusi langsung antar sesama pelajar.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 hover:border-forest-700 transition-all duration-300 hover:-translate-y-1 reveal delay-300">
+          <div class="w-12 h-12 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-2xl mb-4">📊</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Analitik Progres</h3>
+          <p class="text-ink-400 text-sm leading-relaxed">Dashboard personal yang menampilkan perkembangan belajar, area yang perlu ditingkatkan, dan prediksi keberhasilan ujian.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 hover:border-forest-700 transition-all duration-300 hover:-translate-y-1 reveal delay-400">
+          <div class="w-12 h-12 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-2xl mb-4">🏆</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Gamifikasi Belajar</h3>
+          <p class="text-ink-400 text-sm leading-relaxed">Poin, lencana, leaderboard, dan tantangan harian yang membuat proses belajar terasa seperti bermain game.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 hover:border-forest-700 transition-all duration-300 hover:-translate-y-1 reveal delay-500">
+          <div class="w-12 h-12 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-2xl mb-4">👥</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Ruang Kolaborasi</h3>
+          <p class="text-ink-400 text-sm leading-relaxed">Fitur belajar kelompok virtual dengan whiteboard bersama, sesi live coding, dan dokumen kolaboratif berbasis cloud.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 hover:border-forest-700 transition-all duration-300 hover:-translate-y-1 reveal delay-600">
+          <div class="w-12 h-12 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-2xl mb-4">📱</div>
+          <h3 class="font-display font-bold text-xl text-white mb-2">Mobile-First</h3>
+          <p class="text-ink-400 text-sm leading-relaxed">Dioptimalkan untuk perangkat mobile dengan mode offline, download materi, dan notifikasi jadwal belajar yang cerdas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       TEAM
+  ════════════════════════════════════ -->
+  <section id="team" class="py-24 bg-ink-900">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="text-center mb-16 reveal">
+        <p class="text-forest-400 text-sm font-semibold tracking-widest uppercase mb-3">Orang-Orang di Balik Proyek</p>
+        <h2 class="font-display font-black text-4xl lg:text-5xl text-white">Tim Kami</h2>
+        <p class="text-ink-200 mt-4 max-w-xl mx-auto">Lima mahasiswa berdedikasi yang berani bermimpi dan mewujudkannya.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-6">
+
+        <!-- Member 1 -->
+        <div class="team-card group reveal delay-100">
+          <div class="glass rounded-2xl overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Arif Budiman" class="w-full h-52 object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+            <div class="team-overlay absolute inset-0 bg-forest-900/80 opacity-0 flex items-center justify-center">
+              <div class="text-center">
+                <p class="text-forest-400 text-xs font-semibold mb-2">Keahlian</p>
+                <p class="text-white text-sm">Frontend Dev<br/>UI/UX Design</p>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 px-1">
+            <p class="text-white font-semibold text-sm">Arif Budiman</p>
+            <p class="text-forest-400 text-xs">Ketua &amp; Lead Dev</p>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="team-card group reveal delay-200">
+          <div class="glass rounded-2xl overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80" alt="Sari Dewi" class="w-full h-52 object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+            <div class="team-overlay absolute inset-0 bg-forest-900/80 opacity-0 flex items-center justify-center">
+              <div class="text-center">
+                <p class="text-forest-400 text-xs font-semibold mb-2">Keahlian</p>
+                <p class="text-white text-sm">Backend Dev<br/>Database</p>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 px-1">
+            <p class="text-white font-semibold text-sm">Sari Dewi</p>
+            <p class="text-forest-400 text-xs">Backend Engineer</p>
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="team-card group reveal delay-300">
+          <div class="glass rounded-2xl overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80" alt="Bima Sakti" class="w-full h-52 object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+            <div class="team-overlay absolute inset-0 bg-forest-900/80 opacity-0 flex items-center justify-center">
+              <div class="text-center">
+                <p class="text-forest-400 text-xs font-semibold mb-2">Keahlian</p>
+                <p class="text-white text-sm">AI/ML<br/>Data Science</p>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 px-1">
+            <p class="text-white font-semibold text-sm">Bima Sakti</p>
+            <p class="text-forest-400 text-xs">AI Engineer</p>
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="team-card group reveal delay-400">
+          <div class="glass rounded-2xl overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80" alt="Laras Ayu" class="w-full h-52 object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+            <div class="team-overlay absolute inset-0 bg-forest-900/80 opacity-0 flex items-center justify-center">
+              <div class="text-center">
+                <p class="text-forest-400 text-xs font-semibold mb-2">Keahlian</p>
+                <p class="text-white text-sm">UX Research<br/>Content Strategy</p>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 px-1">
+            <p class="text-white font-semibold text-sm">Laras Ayu</p>
+            <p class="text-forest-400 text-xs">UX Researcher</p>
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="team-card group reveal delay-500">
+          <div class="glass rounded-2xl overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80" alt="Dendi Pratama" class="w-full h-52 object-cover object-top group-hover:scale-105 transition-transform duration-500"/>
+            <div class="team-overlay absolute inset-0 bg-forest-900/80 opacity-0 flex items-center justify-center">
+              <div class="text-center">
+                <p class="text-forest-400 text-xs font-semibold mb-2">Keahlian</p>
+                <p class="text-white text-sm">DevOps<br/>Cloud Infra</p>
+              </div>
+            </div>
+          </div>
+          <div class="pt-4 px-1">
+            <p class="text-white font-semibold text-sm">Dendi Pratama</p>
+            <p class="text-forest-400 text-xs">DevOps Engineer</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       GALLERY
+  ════════════════════════════════════ -->
+  <section id="gallery" class="py-24 bg-ink-800">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="text-center mb-16 reveal">
+        <p class="text-forest-400 text-sm font-semibold tracking-widest uppercase mb-3">Dokumentasi</p>
+        <h2 class="font-display font-black text-4xl lg:text-5xl text-white">Galeri Proyek</h2>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
+        <div class="col-span-2 row-span-2">
+          <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&q=80" alt="Rapat tim" class="w-full h-full object-cover rounded-2xl" style="min-height:280px;" loading="lazy"/>
+        </div>
+        <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&q=80" alt="Coding" class="w-full h-36 object-cover rounded-2xl" loading="lazy"/>
+        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&q=80" alt="Laptop tim" class="w-full h-36 object-cover rounded-2xl" loading="lazy"/>
+        <img src="https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=400&q=80" alt="Code screen" class="w-full h-36 object-cover rounded-2xl" loading="lazy"/>
+        <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&q=80" alt="Presentasi" class="w-full h-36 object-cover rounded-2xl" loading="lazy"/>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       TIMELINE / PROGRESS
+  ════════════════════════════════════ -->
+  <section class="py-24 bg-ink-900">
+    <div class="max-w-4xl mx-auto px-6 lg:px-12">
+      <div class="text-center mb-16 reveal">
+        <p class="text-forest-400 text-sm font-semibold tracking-widest uppercase mb-3">Perjalanan</p>
+        <h2 class="font-display font-black text-4xl lg:text-5xl text-white">Timeline Pengerjaan</h2>
+      </div>
+
+      <div class="relative">
+        <!-- vertical line -->
+        <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-forest-600 via-forest-800 to-transparent"></div>
+
+        <div class="space-y-10">
+
+          <!-- Item -->
+          <div class="flex gap-8 md:gap-0 reveal">
+            <div class="shrink-0 relative z-10 w-12 h-12 bg-forest-600 rounded-full flex items-center justify-center text-white font-bold md:absolute md:left-1/2 md:-translate-x-1/2">1</div>
+            <div class="glass rounded-2xl p-5 md:ml-16 md:w-5/12 flex-1">
+              <p class="text-forest-400 text-xs font-semibold mb-1">September 2025</p>
+              <h3 class="text-white font-display font-bold text-lg mb-1">Brainstorming &amp; Riset</h3>
+              <p class="text-ink-400 text-sm">Identifikasi masalah, riset pengguna, dan penetapan scope proyek bersama seluruh anggota tim.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-8 md:gap-0 reveal delay-100 md:flex-row-reverse">
+            <div class="shrink-0 relative z-10 w-12 h-12 bg-forest-600 rounded-full flex items-center justify-center text-white font-bold md:absolute md:left-1/2 md:-translate-x-1/2">2</div>
+            <div class="glass rounded-2xl p-5 md:mr-16 md:w-5/12 flex-1">
+              <p class="text-forest-400 text-xs font-semibold mb-1">Oktober 2025</p>
+              <h3 class="text-white font-display font-bold text-lg mb-1">Desain &amp; Prototipe</h3>
+              <p class="text-ink-400 text-sm">Pembuatan wireframe, desain UI/UX, dan pengujian prototipe interaktif dengan target pengguna.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-8 md:gap-0 reveal delay-200">
+            <div class="shrink-0 relative z-10 w-12 h-12 bg-forest-600 rounded-full flex items-center justify-center text-white font-bold md:absolute md:left-1/2 md:-translate-x-1/2">3</div>
+            <div class="glass rounded-2xl p-5 md:ml-16 md:w-5/12 flex-1">
+              <p class="text-forest-400 text-xs font-semibold mb-1">November 2025</p>
+              <h3 class="text-white font-display font-bold text-lg mb-1">Pengembangan</h3>
+              <p class="text-ink-400 text-sm">Implementasi frontend, backend, dan integrasi model AI. Sprint mingguan dengan review rutin.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-8 md:gap-0 reveal delay-300 md:flex-row-reverse">
+            <div class="shrink-0 relative z-10 w-12 h-12 bg-forest-500 rounded-full flex items-center justify-center text-white font-bold md:absolute md:left-1/2 md:-translate-x-1/2 ring-4 ring-forest-900">4</div>
+            <div class="glass border border-forest-700 rounded-2xl p-5 md:mr-16 md:w-5/12 flex-1">
+              <p class="text-forest-400 text-xs font-semibold mb-1">Desember 2025 · Sekarang</p>
+              <h3 class="text-white font-display font-bold text-lg mb-1">Peluncuran Beta 🚀</h3>
+              <p class="text-ink-400 text-sm">Rilis versi beta, pengumpulan feedback, dan persiapan presentasi akhir di depan dosen penguji.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       CTA BAND
+  ════════════════════════════════════ -->
+  <section class="py-20 bg-gradient-to-r from-forest-900 via-forest-800 to-forest-900 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 50%, #22c55e 0%, transparent 50%), radial-gradient(circle at 80% 50%, #16a34a 0%, transparent 50%);"></div>
+    <div class="max-w-3xl mx-auto px-6 text-center relative z-10 reveal">
+      <h2 class="font-display font-black text-4xl lg:text-5xl text-white mb-4">
+        Tertarik Bergabung?
+      </h2>
+      <p class="text-forest-100 text-lg mb-8 opacity-80">
+        Kami terbuka untuk kolaborasi, masukan, dan diskusi seputar proyek. Hubungi kami sekarang!
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="#contact" class="inline-flex items-center gap-2 bg-white text-forest-800 font-bold px-8 py-3.5 rounded-full hover:bg-forest-50 transition-colors text-sm">
+          Hubungi Kami →
+        </a>
+        <a href="#about" class="inline-flex items-center gap-2 border-2 border-white/40 text-white font-semibold px-8 py-3.5 rounded-full hover:bg-white/10 transition-colors text-sm">
+          Pelajari Lebih
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       CONTACT
+  ════════════════════════════════════ -->
+  <section id="contact" class="py-24 bg-ink-900">
+    <div class="max-w-5xl mx-auto px-6 lg:px-12">
+      <div class="text-center mb-16 reveal">
+        <p class="text-forest-400 text-sm font-semibold tracking-widest uppercase mb-3">Hubungi Kami</p>
+        <h2 class="font-display font-black text-4xl lg:text-5xl text-white">Mari Terhubung</h2>
+        <p class="text-ink-200 mt-4 max-w-lg mx-auto">Punya pertanyaan atau ingin berkolaborasi? Kirimkan pesan kepada kami!</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-12 items-start">
+
+        <!-- Contact Info -->
+        <div class="reveal space-y-6">
+          <div class="glass rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-10 h-10 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-lg shrink-0">📍</div>
+            <div>
+              <p class="text-white font-semibold">Lokasi</p>
+              <p class="text-ink-400 text-sm">Universitas XYZ, Yogyakarta, Indonesia</p>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-10 h-10 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-lg shrink-0">✉️</div>
+            <div>
+              <p class="text-white font-semibold">Email</p>
+              <p class="text-ink-400 text-sm">nusantaraedu@kelompok.ac.id</p>
+            </div>
+          </div>
+          <div class="glass rounded-2xl p-6 flex items-start gap-4">
+            <div class="w-10 h-10 bg-forest-900 border border-forest-700 rounded-xl flex items-center justify-center text-lg shrink-0">🐙</div>
+            <div>
+              <p class="text-white font-semibold">GitHub</p>
+              <p class="text-ink-400 text-sm">github.com/nusantaraedu</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="glass rounded-2xl p-8 reveal delay-200">
+          <div class="space-y-5">
+            <div>
+              <label class="block text-ink-200 text-sm font-medium mb-2">Nama Lengkap</label>
+              <input type="text" placeholder="Ahmad Fauzi" class="w-full bg-ink-700/50 border border-ink-600 rounded-xl px-4 py-3 text-white placeholder-ink-400 text-sm focus:outline-none focus:border-forest-500 transition-colors"/>
+            </div>
+            <div>
+              <label class="block text-ink-200 text-sm font-medium mb-2">Alamat Email</label>
+              <input type="email" placeholder="ahmad@email.com" class="w-full bg-ink-700/50 border border-ink-600 rounded-xl px-4 py-3 text-white placeholder-ink-400 text-sm focus:outline-none focus:border-forest-500 transition-colors"/>
+            </div>
+            <div>
+              <label class="block text-ink-200 text-sm font-medium mb-2">Pesan</label>
+              <textarea rows="4" placeholder="Tuliskan pesan Anda di sini..." class="w-full bg-ink-700/50 border border-ink-600 rounded-xl px-4 py-3 text-white placeholder-ink-400 text-sm focus:outline-none focus:border-forest-500 transition-colors resize-none"></textarea>
+            </div>
+            <button onclick="handleSubmit()" class="w-full bg-forest-600 hover:bg-forest-500 text-white font-semibold py-3.5 rounded-xl transition-all duration-200 hover:shadow-[0_0_20px_rgba(22,163,74,0.4)] text-sm">
+              Kirim Pesan →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════ -->
+  <footer class="bg-ink-800 border-t border-ink-700 py-12">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+
+        <div class="lg:col-span-2">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-forest-600 flex items-center justify-center">
+              <span class="text-white font-display font-black text-sm">N</span>
+            </div>
+            <span class="font-display font-bold text-white text-lg">Nusantara<span class="text-forest-400">Edu</span></span>
+          </div>
+          <p class="text-ink-400 text-sm leading-relaxed max-w-xs">Platform edukasi digital yang dibangun dengan semangat untuk memajukan kualitas pendidikan Indonesia.</p>
+        </div>
+
+        <div>
+          <p class="text-white font-semibold text-sm mb-4">Navigasi</p>
+          <ul class="space-y-2 text-sm text-ink-400">
+            <li><a href="#about"    class="hover:text-forest-400 transition-colors">Tentang</a></li>
+            <li><a href="#features" class="hover:text-forest-400 transition-colors">Fitur</a></li>
+            <li><a href="#team"     class="hover:text-forest-400 transition-colors">Tim</a></li>
+            <li><a href="#gallery"  class="hover:text-forest-400 transition-colors">Galeri</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-white font-semibold text-sm mb-4">Sosial Media</p>
+          <div class="flex gap-3">
+            <a href="#" class="w-9 h-9 glass rounded-lg flex items-center justify-center text-ink-400 hover:text-forest-400 hover:border-forest-700 transition-all text-sm">ig</a>
+            <a href="#" class="w-9 h-9 glass rounded-lg flex items-center justify-center text-ink-400 hover:text-forest-400 hover:border-forest-700 transition-all text-sm">gh</a>
+            <a href="#" class="w-9 h-9 glass rounded-lg flex items-center justify-center text-ink-400 hover:text-forest-400 hover:border-forest-700 transition-all text-sm">li</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-ink-700 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-ink-400 text-xs">
+        <p>© 2025 NusantaraEdu.</p>
+        <p>Project</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <a href="#hero" id="back-to-top" class="fixed bottom-6 right-6 w-11 h-11 bg-forest-600 hover:bg-forest-500 text-white rounded-full flex items-center justify-center shadow-lg transition-all duration-300 opacity-0 translate-y-4 z-50" aria-label="Back to top">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+  </a>
+
+
+  <!-- ════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════ -->
+  <script>
+    // ── Navbar scroll ──
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('nav-blur', window.scrollY > 40);
+    });
+
+    // ── Mobile menu ──
+    const menuBtn   = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen  = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+    let menuOpen = false;
+
+    menuBtn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      iconOpen.classList.toggle('hidden', menuOpen);
+      iconClose.classList.toggle('hidden', !menuOpen);
+    });
+
+    function closeMobileMenu() {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+    }
+
+    // ── Scroll-reveal ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Counter animation ──
+    const counters = document.querySelectorAll('.counter');
+    const cObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = +el.dataset.target;
+        let start = 0;
+        const step = target / 40;
+        const interval = setInterval(() => {
+          start = Math.min(start + step, target);
+          el.textContent = Math.round(start);
+          if (start >= target) { clearInterval(interval); }
+        }, 35);
+        cObserver.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(c => cObserver.observe(c));
+
+    // ── Back to top ──
+    const btt = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+      const show = window.scrollY > 400;
+      btt.classList.toggle('opacity-0', !show);
+      btt.classList.toggle('translate-y-4', !show);
+      btt.classList.toggle('opacity-100', show);
+      btt.classList.toggle('translate-y-0', show);
+    });
+
+    // ── Form submit ──
+    function handleSubmit() {
+      const btn = event.target;
+      btn.textContent = '✓ Pesan Terkirim!';
+      btn.classList.remove('bg-forest-600','hover:bg-forest-500');
+      btn.classList.add('bg-forest-800','cursor-not-allowed');
+      setTimeout(() => {
+        btn.textContent = 'Kirim Pesan →';
+        btn.classList.add('bg-forest-600','hover:bg-forest-500');
+        btn.classList.remove('bg-forest-800','cursor-not-allowed');
+      }, 3000);
+    }
+  </script>
+
+</body>
+</html>
